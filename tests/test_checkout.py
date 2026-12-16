@@ -16,5 +16,14 @@ if __name__ == "__main__":
 
 
 class BulkTest(unittest.TestCase):
+    def test_below_bulk_threshold_gets_no_discount(self):
+        self.assertEqual(checkout([("mug", 2)])["bulk_discount"], 0)
+
+    def test_bulk_discount_starts_at_three(self):
+        self.assertEqual(
+            checkout([("mug", 3)]),
+            {"items": 3600, "bulk_discount": 360, "shipping": 495, "total": 3735},
+        )
+
     def test_bulk_discount(self):
         self.assertEqual(checkout([("mug", 4)])["bulk_discount"], 480)
