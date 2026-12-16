@@ -13,7 +13,9 @@ class CheckoutTest(unittest.TestCase):
 
 class CapTest(unittest.TestCase):
     def test_cap_price(self):
-        self.assertEqual(checkout([("cap", 1)])["items"], 1800)
+        items = checkout([("cap", 1)])["items"]
+        self.assertEqual(items, 1800)
+        self.assertIs(type(items), int)
 
     def test_cap_and_tee_pay_shipping(self):
         self.assertEqual(
