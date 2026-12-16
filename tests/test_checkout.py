@@ -35,3 +35,5 @@ class MemberTest(unittest.TestCase):
     def test_member_discount_rounds_down(self):
         with mock.patch.dict("shop.checkout.PRICES", {"odd": 2001}):
             self.assertEqual(checkout([("odd", 1)], member=True)["discount"], 300)
+        with mock.patch.dict("shop.checkout.PRICES", {"odd": 2004}):
+            self.assertEqual(checkout([("odd", 1)], member=True)["discount"], 300)
