@@ -1,4 +1,4 @@
 # Changelog
 
 - Initial checkout pricing.
-- Restore the 5000-cent free-shipping threshold.
+- Restore free shipping for carts over 5000 cents.
