@@ -25,6 +25,10 @@ class BundleDiscountTest(unittest.TestCase):
         self.assertEqual(result["discount"], 300)
         self.assertEqual(result["total"], 2400 + 7500 + 0 - 300)
 
+    def test_bundle_detected_when_cart_is_an_iterator(self):
+        result = checkout(iter([("mug", 1), ("tee", 1)]))
+        self.assertEqual((result["discount"], result["total"]), (300, 3895))
+
     def test_shipping_decided_on_items_before_discount(self):
         # items 5100 ships free even though items - discount is 4800.
         with mock.patch.dict(checkout_module.PRICES, {"mug": 2600, "tee": 2500}):
