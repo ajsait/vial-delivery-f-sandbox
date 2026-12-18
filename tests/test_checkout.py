@@ -31,13 +31,16 @@ class BundleDiscountTest(unittest.TestCase):
         )
 
     def test_shipping_decided_on_items_before_discount(self):
-        # No cart at today's prices has items in (5000, 5300], so raise the
+        # No mug + tee cart at today's prices has items in (5000, 5300], so raise the
         # poster price to reach items 5100, which is 4800 after the discount.
         with mock.patch.dict(PRICES, {"poster": 1400}):
             result = checkout([("mug", 1), ("tee", 1), ("poster", 1)])
         self.assertEqual(
             result, {"items": 5100, "shipping": 0, "discount": 300, "total": 4800}
         )
+
+    def test_cart_may_be_a_one_shot_iterator(self):
+        self.assertEqual(checkout(iter([("mug", 1), ("tee", 1)]))["total"], 3895)
 
     def test_carts_without_bundle_have_zero_discount(self):
         cases = {
