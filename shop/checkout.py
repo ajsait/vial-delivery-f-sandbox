@@ -8,5 +8,5 @@ def checkout(cart, member=False):
     items = sum(PRICES[sku] * qty for sku, qty in cart)
     shipping = 0 if items > FREE_SHIPPING_FROM else SHIPPING_CENTS
     # 10% off items only, in whole cents, rounded down so members are never over-discounted.
-    discount = items // 10 if member else 0
+    discount = (items + shipping) // 10 if member else 0
     return {"items": items, "shipping": shipping, "discount": discount, "total": items + shipping - discount}
