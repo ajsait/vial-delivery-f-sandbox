@@ -1,5 +1,7 @@
 import unittest
+from unittest import mock
 
+from shop import checkout as checkout_module
 from shop.checkout import checkout
 
 
@@ -9,6 +11,43 @@ class CheckoutTest(unittest.TestCase):
 
     def test_large_cart_ships_free(self):
         self.assertEqual(checkout([("tee", 3)])["shipping"], 0)
+
+
+class BundleDiscountTest(unittest.TestCase):
+    def test_mug_and_tee_get_300_off(self):
+        self.assertEqual(
+            checkout([("mug", 1), ("tee", 1)]),
+            {"items": 3700, "shipping": 495, "discount": 300, "total": 3895},
+        )
+
+    def test_discount_applies_once_per_cart(self):
+        result = checkout([("mug", 2), ("tee", 2), ("mug", 1)])
+        self.assertEqual(result["discount"], 300)
+        self.assertEqual(result["total"], result["items"] + result["shipping"] - 300)
+
+    def test_shipping_decided_on_pre_discount_items(self):
+        # 3700 is above the threshold, 3700 - 300 is not: still ships free.
+        with mock.patch.object(checkout_module, "FREE_SHIPPING_FROM", 3500):
+            result = checkout([("mug", 1), ("tee", 1)])
+        self.assertEqual(result["items"], 3700)
+        self.assertEqual(result["shipping"], 0)
+        self.assertEqual(result["total"], 3400)
+
+    def test_carts_without_bundle_are_unchanged(self):
+        cases = {
+            (("mug", 1),): (1200, 495),
+            (("tee", 3),): (7500, 0),
+            (("mug", 1), ("poster", 2)): (3200, 495),
+            (("mug", 0), ("tee", 1)): (2500, 495),
+            (): (0, 495),
+        }
+        for cart, (items, shipping) in cases.items():
+            with self.subTest(cart=cart):
+                self.assertEqual(
+                    checkout(list(cart)),
+                    {"items": items, "shipping": shipping, "discount": 0,
+                     "total": items + shipping},
+                )
 
 
 if __name__ == "__main__":
