@@ -1,6 +1,7 @@
 import unittest
+from unittest import mock
 
-from shop.checkout import checkout
+from shop.checkout import PRICES, checkout
 
 
 class CheckoutTest(unittest.TestCase):
@@ -40,6 +41,18 @@ class CheckoutTest(unittest.TestCase):
         self.assertEqual((below["items"], below["shipping"], below["total"]), (4900, 495, 5095))
         above = checkout([("mug", 1), ("tee", 1), ("poster", 2)])
         self.assertEqual((above["items"], above["shipping"], above["total"]), (5700, 0, 5400))
+
+    def test_discount_does_not_affect_free_shipping_threshold(self):
+        # Current prices give no bundle cart with items in (5000, 5300],
+        # so make one: 1200 + 2500 + 1500 = 5200 ships free despite the discount.
+        with mock.patch.dict(PRICES, {"poster": 1500}):
+            result = checkout([("mug", 1), ("tee", 1), ("poster", 1)])
+        self.assertEqual(
+            result, {"items": 5200, "shipping": 0, "discount": 300, "total": 4900}
+        )
+
+    def test_cart_may_be_a_one_shot_iterable(self):
+        self.assertEqual(checkout(iter([("mug", 1), ("tee", 1)]))["discount"], 300)
 
 
 if __name__ == "__main__":
