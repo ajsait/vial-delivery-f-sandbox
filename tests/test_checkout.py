@@ -38,6 +38,18 @@ class BundleDiscountTest(unittest.TestCase):
             {"items": 3700, "shipping": 495, "discount": 300, "total": 3895},
         )
 
+    def test_generator_reusing_a_mutable_row_is_priced_per_yield(self):
+        def rows():
+            row = ["mug", 1]
+            yield row
+            row[0] = "poster"
+            yield row
+
+        self.assertEqual(
+            checkout(rows()),
+            {"items": 2200, "shipping": 495, "discount": 0, "total": 2695},
+        )
+
     def test_shipping_decided_on_items_before_discount(self):
         with mock.patch.dict(checkout_module.PRICES, {"mug": 2600}):
             result = checkout([("mug", 1), ("tee", 1)])
