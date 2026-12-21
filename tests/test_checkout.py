@@ -17,6 +17,16 @@ if __name__ == "__main__":
 
 class MemberTest(unittest.TestCase):
     def test_member_discount(self):
-        self.assertEqual(checkout([("tee", 3)], member=True)["discount"], 750)
-        self.assertEqual(checkout([("tee", 3)], member=True)["total"], 6750)
+        self.assertEqual(checkout([("tee", 3)], member=True)["discount"], 1125)
+        self.assertEqual(checkout([("tee", 3)], member=True)["total"], 6375)
         self.assertEqual(checkout([("tee", 3)])["discount"], 0)
+
+    def test_member_discount_at_threshold(self):
+        r = checkout([("poster", 2)], member=True)
+        self.assertEqual(r["discount"], 300)
+        self.assertEqual(r["total"], 2195)
+
+    def test_member_below_threshold_pays_full_price(self):
+        r = checkout([("mug", 1)], member=True)
+        self.assertEqual(r["discount"], 0)
+        self.assertEqual(r["total"], 1695)
