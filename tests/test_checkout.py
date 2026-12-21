@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from shop.checkout import checkout
 
@@ -45,6 +46,18 @@ class BundleDiscountTest(unittest.TestCase):
             checkout([("mug", 2), ("tee", 1)]),
             {"items": 4900, "shipping": 495, "discount": 300, "total": 5095},
         )
+
+    def test_shipping_threshold_compares_pre_discount_items(self):
+        # 5700 is above a 5500 threshold, 5400 (after discount) is not.
+        with mock.patch("shop.checkout.FREE_SHIPPING_FROM", 5500):
+            result = checkout([("mug", 1), ("tee", 1), ("poster", 2)])
+        self.assertEqual(result["shipping"], 0)
+        self.assertEqual(result["total"], 5400)
+
+    def test_accepts_single_pass_iterable(self):
+        result = checkout(iter([("mug", 1), ("tee", 1)]))
+        self.assertEqual(result["discount"], 300)
+        self.assertEqual(result["total"], 3895)
 
 
 if __name__ == "__main__":
