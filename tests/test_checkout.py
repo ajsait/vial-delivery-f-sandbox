@@ -1,6 +1,7 @@
 import unittest
+from unittest import mock
 
-from shop.checkout import checkout
+from shop.checkout import PRICES, checkout
 
 
 class CheckoutTest(unittest.TestCase):
@@ -11,12 +12,30 @@ class CheckoutTest(unittest.TestCase):
         self.assertEqual(checkout([("tee", 3)])["shipping"], 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class MemberTest(unittest.TestCase):
     def test_member_discount_excludes_shipping(self):
         r = checkout([("mug", 1)], member=True)
         self.assertEqual(r["discount"], 120)
         self.assertEqual(r["total"], 1575)
+
+    def test_member_amounts_are_integer_cents(self):
+        r = checkout([("tee", 3), ("mug", 1)], member=True)
+        for key in ("items", "shipping", "discount", "total"):
+            self.assertIs(type(r[key]), int, key)
+        self.assertEqual(r["discount"], 870)
+        self.assertEqual(r["total"], 7830)
+
+    def test_fractional_cent_discount_is_dropped(self):
+        with mock.patch.dict(PRICES, {"sticker": 995}):
+            r = checkout([("sticker", 1)], member=True)
+        self.assertEqual(r["discount"], 99)
+        self.assertEqual(r["total"], 995 + 495 - 99)
+
+    def test_non_member_has_no_discount(self):
+        r = checkout([("mug", 1)])
+        self.assertEqual(r["discount"], 0)
+        self.assertEqual(r["total"], 1695)
+
+
+if __name__ == "__main__":
+    unittest.main()
