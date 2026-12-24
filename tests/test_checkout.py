@@ -26,7 +26,7 @@ class CheckoutTest(unittest.TestCase):
     def test_bundle_is_found_in_a_one_shot_iterator(self):
         self.assertEqual(
             checkout(iter([("mug", 1), ("tee", 1)])),
-            checkout([("mug", 1), ("tee", 1)]),
+            {"items": 3700, "shipping": 495, "discount": 300, "total": 3895},
         )
 
     def test_shipping_is_decided_before_the_discount(self):
